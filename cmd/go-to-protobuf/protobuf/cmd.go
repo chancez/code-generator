@@ -193,6 +193,12 @@ func Run(g *Generator) {
 		header := append([]byte{}, boilerplate...)
 		header = append(header, protopkg.HeaderComment...)
 		protopkg.HeaderComment = header
+		// If we're only generating the IDL then we should omit the gogo extensions
+		// early since we won't be rewriting the generated file to remove them later.
+		// If we're keeping the gogo extensions, then we need to keep them in the
+		// generated file so that the IDL contains them so that
+		// RewriteGeneratedGogoProtobufFile continues to work.
+		protopkg.OmitGogo = g.OnlyIDL && !g.KeepGogoproto
 		protobufNames.Add(protopkg)
 		if mod.output {
 			outputPackages = append(outputPackages, protopkg)
